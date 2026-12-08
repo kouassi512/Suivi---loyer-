@@ -1,0 +1,1254 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loyers &amp; Quittances Pro — Suivi Locatif &amp; Abonnements</title>
+  <!-- Tailwind CSS pour un rendu moderne et réactif sur mobile et ordinateur -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .btn-tap {
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-tap:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased">
+
+  <!-- Notification flottante (remplace alert) -->
+  <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl border border-slate-700 flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Action effectuée</span>
+  </div>
+
+  <!-- EN-TÊTE PRINCIPAL -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3.5">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Icône clé / maison SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug">
+            Suivi de Loyers &amp; Quittances
+          </h1>
+          <p class="text-xs text-slate-600">
+            Encaissements, impayés et reçus WhatsApp en 1 clic pour propriétaires
+          </p>
+        </div>
+      </div>
+
+      <!-- Statut d'abonnement & bouton d'accès rapide -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="headerSubBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+          Mode Découverte (3 locataires max)
+        </span>
+        <button
+          type="button"
+          onclick="toggleSubscriptionModal(true)"
+          class="btn-tap px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm"
+        >
+          Abonnement (1 Mois / 1 An)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- BANDEAU DES FORMULES D'ABONNEMENT (1 MOIS & 1 AN UNIQUEMENT) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Offres d'accès complet</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+            Choisissez votre formule : 1 Mois ou 1 An
+          </h2>
+          <p class="text-xs text-slate-600">
+            Débloquez l'ajout illimité de locataires, le suivi complet et les quittances WhatsApp sans limite.
+          </p>
+        </div>
+        <div id="activePlanTimerBox" class="hidden px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+          <!-- Décompte jours restants -->
+        </div>
+      </div>
+
+      <!-- Grille 2 colonnes : 1 Mois et 1 An -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Formule 1 Mois -->
+        <div class="rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/70 p-5 flex flex-col justify-between space-y-4 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">
+                Formule Mensuelle
+              </span>
+              <span class="text-xs font-bold text-slate-500">30 jours</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Abonnement 1 Mois</h3>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700">
+              <span id="displayPriceMonth">3 000</span> <span class="text-sm font-bold text-slate-600">FCFA / mois</span>
+            </div>
+            <ul class="text-xs text-slate-700 space-y-1.5 pt-2">
+              <li class="flex items-center gap-2">
+                <span class="text-emerald-600 font-bold">✓</span> Locataires et biens illimités
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-emerald-600 font-bold">✓</span> Calcul automatique des paiements et soldes restants
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-emerald-600 font-bold">✓</span> Reçus &amp; relances WhatsApp en 1 clic
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="openPlanOrder('month')"
+            class="btn-tap w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+          >
+            Souscrire 1 Mois (30 jours)
+          </button>
+        </div>
+
+        <!-- Formule 1 An -->
+        <div class="rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 p-5 flex flex-col justify-between space-y-4 relative shadow-sm">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">
+                Formule Annuelle • Économique
+              </span>
+              <span class="text-xs font-bold text-emerald-800">365 jours</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Abonnement 1 An</h3>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-800">
+              <span id="displayPriceYear">25 000</span> <span class="text-sm font-bold text-slate-600">FCFA / an</span>
+            </div>
+            <ul class="text-xs text-slate-700 space-y-1.5 pt-2">
+              <li class="flex items-center gap-2">
+                <span class="text-emerald-600 font-bold">✓</span> Accès complet garanti pendant 12 mois (365 jours)
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-emerald-600 font-bold">✓</span> Locataires illimités &amp; sauvegarde locale sécurisée
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-emerald-600 font-bold">✓</span> Assistance directe WhatsApp incluse
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="openPlanOrder('year')"
+            class="btn-tap w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+          >
+            Souscrire 1 An (365 jours)
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre d'activation par code + réglage propriétaire de l'outil -->
+      <div class="pt-2 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
+          <input
+            id="activationCodeInput"
+            type="text"
+            placeholder="Ex. : LOYER-M1-01 ou LOYER-A1-01..."
+            class="flex-1 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 uppercase focus:outline-none focus:border-emerald-600"
+          />
+          <button
+            type="button"
+            onclick="activateWithCode()"
+            class="btn-tap px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0"
+          >
+            Activer le code
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onclick="toggleCodeManagerPanel()"
+            class="text-xs font-bold text-emerald-700 hover:text-emerald-900 underline text-left"
+          >
+            Gestion des codes (1 Mois / 1 An)
+          </button>
+          <button
+            type="button"
+            onclick="toggleVendorSettings()"
+            class="text-xs font-bold text-slate-600 hover:text-slate-900 underline text-left"
+          >
+            Tarifs &amp; contact
+          </button>
+        </div>
+      </div>
+
+      <!-- Panneau créateur / administrateur : codes individuels à usage unique -->
+      <div id="codeManagerPanel" class="hidden rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Espace Créateur de l'Outil</span>
+            <h4 class="text-sm sm:text-base font-extrabold text-white">
+              Codes individuels à usage unique (1 Mois &amp; 1 An)
+            </h4>
+            <p class="text-[11px] text-slate-300">
+              Donnez un code différent à chaque client après paiement. Une fois activé, un code est marqué comme utilisé.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="generateNextCode('month')"
+              class="btn-tap px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold"
+            >
+              + Code 1 Mois
+            </button>
+            <button
+              type="button"
+              onclick="generateNextCode('year')"
+              class="btn-tap px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold"
+            >
+              + Code 1 An
+            </button>
+            <button
+              type="button"
+              onclick="toggleCodeManagerPanel()"
+              class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300"
+            >
+              Fermer
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Codes 1 Mois (30 jours) -->
+          <div class="rounded-xl bg-slate-800/80 border border-slate-700 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <strong class="text-xs font-extrabold text-emerald-300">Codes 1 Mois (30 jours)</strong>
+              <span id="monthCodesStats" class="text-[11px] font-semibold text-slate-300">0 / 0 disponibles</span>
+            </div>
+            <div id="monthCodesList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+              <!-- Liste des codes LOYER-M1-XX -->
+            </div>
+          </div>
+
+          <!-- Codes 1 An (365 jours) -->
+          <div class="rounded-xl bg-slate-800/80 border border-slate-700 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <strong class="text-xs font-extrabold text-amber-300">Codes 1 An (365 jours)</strong>
+              <span id="yearCodesStats" class="text-[11px] font-semibold text-slate-300">0 / 0 disponibles</span>
+            </div>
+            <div id="yearCodesList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+              <!-- Liste des codes LOYER-A1-XX -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panneau de personnalisation des tarifs (1 mois / 1 an) et numéro -->
+      <div id="vendorSettingsPanel" class="hidden rounded-2xl bg-slate-100 border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+            Réglages de vente (Vos tarifs &amp; contact WhatsApp / Mobile Money)
+          </h4>
+          <button type="button" onclick="toggleVendorSettings()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Fermer</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="settingPriceMonth" class="block text-xs font-bold text-slate-700 mb-1">Tarif 1 Mois (FCFA)</label>
+            <input id="settingPriceMonth" type="number" min="0" step="500" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="settingPriceYear" class="block text-xs font-bold text-slate-700 mb-1">Tarif 1 An (FCFA)</label>
+            <input id="settingPriceYear" type="number" min="0" step="500" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="settingVendorPhone" class="block text-xs font-bold text-slate-700 mb-1">Votre numéro WhatsApp / Paiement</label>
+            <input id="settingVendorPhone" type="text" placeholder="Ex. : +225 07 00 00 00 00" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <p class="text-[11px] text-slate-600">
+            Format des codes : <code class="font-bold text-slate-900">LOYER-M1-01</code> (30 jours) et <code class="font-bold text-slate-900">LOYER-A1-01</code> (365 jours), à usage unique.
+          </p>
+          <button
+            type="button"
+            onclick="saveVendorSettings()"
+            class="btn-tap px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
+          >
+            Enregistrer mes réglages
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLEAU DE BORD FINANCIER DU MOIS -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 block">Total loyers attendus</span>
+        <strong id="kpiTotalExpected" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 block">0 FCFA</strong>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+        <span class="text-xs font-bold text-emerald-700 block">Total encaissé</span>
+        <strong id="kpiTotalCollected" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1 block">0 FCFA</strong>
+      </div>
+      <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm">
+        <span class="text-xs font-bold text-rose-700 block">Reste à recouvrer (Impayés)</span>
+        <strong id="kpiTotalBalance" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1 block">0 FCFA</strong>
+      </div>
+    </section>
+
+    <!-- FORMULAIRE D'AJOUT / MODIFICATION DE LOCATAIRE -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="formSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">
+            Ajouter un locataire ou enregistrer un paiement
+          </h2>
+          <p class="text-xs text-slate-600">
+            Le solde restant et le statut (Payé, Partiel ou Impayé) sont calculés automatiquement.
+          </p>
+        </div>
+        <select
+          id="currentPeriodSelect"
+          onchange="renderTenantsList()"
+          class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600"
+        >
+          <option value="Décembre 2026">Période : Décembre 2026</option>
+          <option value="Janvier 2027">Période : Janvier 2027</option>
+          <option value="Novembre 2026">Période : Novembre 2026</option>
+        </select>
+      </div>
+
+      <form id="tenantForm" onsubmit="handleSaveTenant(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <input type="hidden" id="editingTenantId" value="" />
+
+        <div>
+          <label for="tenantName" class="block text-xs font-bold text-slate-700 mb-1">Nom du locataire *</label>
+          <input
+            id="tenantName"
+            type="text"
+            required
+            placeholder="Ex. : Kouassi Jean"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="tenantUnit" class="block text-xs font-bold text-slate-700 mb-1">Bien / Porte / Magasin *</label>
+          <input
+            id="tenantUnit"
+            type="text"
+            required
+            placeholder="Ex. : Studio B2 ou Magasin 4"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="tenantPhone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone / WhatsApp</label>
+          <input
+            id="tenantPhone"
+            type="text"
+            placeholder="Ex. : 07 08 09 10 11"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="tenantRent" class="block text-xs font-bold text-slate-700 mb-1">Loyer mensuel convenu (FCFA) *</label>
+          <input
+            id="tenantRent"
+            type="number"
+            min="0"
+            step="500"
+            required
+            placeholder="Ex. : 65000"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="tenantPaid" class="block text-xs font-bold text-slate-700 mb-1">Montant déjà payé (FCFA)</label>
+          <input
+            id="tenantPaid"
+            type="number"
+            min="0"
+            step="500"
+            value="0"
+            placeholder="Ex. : 65000"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label for="tenantMethod" class="block text-xs font-bold text-slate-700 mb-1">Mode de règlement &amp; Date</label>
+          <div class="grid grid-cols-2 gap-2">
+            <select
+              id="tenantMethod"
+              class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
+            >
+              <option value="Espèces">Espèces</option>
+              <option value="Wave">Wave</option>
+              <option value="Orange Money">Orange Money</option>
+              <option value="MTN MoMo">MTN MoMo</option>
+              <option value="Virement">Virement</option>
+            </select>
+            <input
+              id="tenantDate"
+              type="date"
+              class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
+            />
+          </div>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="cancelEditBtn"
+            onclick="resetTenantForm()"
+            class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+          >
+            Annuler la modification
+          </button>
+          <button
+            type="submit"
+            class="btn-tap px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+          >
+            Enregistrer le locataire / paiement
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LISTE DES LOCATAIRES & QUITTANCES WHATSAPP -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+            Liste des locataires &amp; quittances
+          </h2>
+          <p class="text-xs text-slate-600">
+            Cliquez sur « Quittance WhatsApp » pour copier ou envoyer immédiatement le reçu.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="searchTenantInput"
+            type="text"
+            placeholder="Rechercher un nom ou local..."
+            oninput="renderTenantsList()"
+            class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-600"
+          />
+          <select
+            id="statusFilterSelect"
+            onchange="renderTenantsList()"
+            class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600"
+          >
+            <option value="all">Tous les statuts</option>
+            <option value="paid">Payés intégralement</option>
+            <option value="partial">Paiement partiel</option>
+            <option value="unpaid">Impayés</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tenantsListContainer" class="space-y-3">
+        <!-- Cartes locataires générées dynamiquement -->
+      </div>
+    </section>
+
+    <!-- APERÇU DU DERNIER REÇU WHATSAPP GÉNÉRÉ -->
+    <section id="receiptPreviewSection" class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm p-4 sm:p-6 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Prêt à envoyer</span>
+          <h2 class="text-base font-extrabold text-slate-900">Aperçu de la quittance / relance WhatsApp</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="copyCurrentReceipt()"
+            class="btn-tap px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+          >
+            Copier le reçu
+          </button>
+          <a
+            id="whatsappDirectLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-tap px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+          >
+            Ouvrir WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <textarea
+        id="receiptOutputTextarea"
+        rows="8"
+        readonly
+        class="w-full rounded-xl border border-slate-300 bg-slate-900 text-slate-100 p-3.5 text-xs font-mono leading-relaxed focus:outline-none"
+      ></textarea>
+    </section>
+
+  </main>
+
+  <!-- MODALE DE COMMANDE D'ABONNEMENT (1 MOIS OU 1 AN) -->
+  <div id="subscriptionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Souscription rapide</span>
+          <h3 id="modalPlanTitle" class="text-lg font-extrabold text-slate-900">Abonnement 1 Mois</h3>
+        </div>
+        <button type="button" onclick="toggleSubscriptionModal(false)" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 py-1">✕</button>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-600">Durée d'accès :</span>
+          <strong id="modalPlanDuration" class="text-slate-900">30 jours (1 Mois)</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-600">Montant à régler :</span>
+          <strong id="modalPlanPrice" class="text-emerald-700 text-sm">3 000 FCFA</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-600">Numéro de règlement :</span>
+          <strong id="modalVendorPhone" class="text-slate-900">+225 07 00 00 00 00</strong>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        1. Effectuez votre dépôt (Wave, Orange Money, MTN MoMo ou espèces) sur le numéro indiqué.<br />
+        2. Envoyez la capture sur WhatsApp pour recevoir votre code personnel à usage unique (ex. : <code class="font-bold">LOYER-M1-01</code> ou <code class="font-bold">LOYER-A1-01</code>).
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <a
+          id="modalWhatsappOrderBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-tap flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+        >
+          Commander sur WhatsApp
+        </a>
+        <button
+          type="button"
+          onclick="toggleSubscriptionModal(false)"
+          class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CLÉS DE STOCKAGE LOCAL & ÉTAT INITIAL
+    // =========================================================================
+    const STORAGE_TENANTS_KEY = "loyers_saas_locataires_v2";
+    const STORAGE_SUB_KEY = "loyers_saas_abonnement_v2";
+    const STORAGE_SETTINGS_KEY = "loyers_saas_tarifs_v2";
+    const STORAGE_CODES_KEY = "loyers_saas_codes_individuels_v1";
+
+    const DEFAULT_SETTINGS = {
+      priceMonth: 3000,
+      priceYear: 25000,
+      vendorPhone: "+225 07 00 00 00 00"
+    };
+
+    /**
+     * Génère la liste initiale de codes individuels :
+     * - 1 Mois (30 jours) : LOYER-M1-01 à LOYER-M1-10
+     * - 1 An (365 jours) : LOYER-A1-01 à LOYER-A1-10
+     */
+    function buildInitialCodesCatalog() {
+      const codes = [];
+      for (let i = 1; i <= 10; i++) {
+        const suffix = String(i).padStart(2, "0");
+        codes.push({
+          code: `LOYER-M1-${suffix}`,
+          plan: "month",
+          days: 30,
+          used: false,
+          usedAt: null
+        });
+      }
+      for (let i = 1; i <= 10; i++) {
+        const suffix = String(i).padStart(2, "0");
+        codes.push({
+          code: `LOYER-A1-${suffix}`,
+          plan: "year",
+          days: 365,
+          used: false,
+          usedAt: null
+        });
+      }
+      return codes;
+    }
+
+    const SAMPLE_TENANTS = [
+      {
+        id: 101,
+        name: "Konan Yao",
+        unit: "Appartement A1",
+        phone: "0708112233",
+        rent: 75000,
+        paid: 75000,
+        method: "Wave",
+        date: "2026-12-03"
+      },
+      {
+        id: 102,
+        name: "Traoré Mariam",
+        unit: "Magasin N°2",
+        phone: "0504556677",
+        rent: 100000,
+        paid: 60000,
+        method: "Orange Money",
+        date: "2026-12-05"
+      },
+      {
+        id: 103,
+        name: "Bamba Ibrahim",
+        unit: "Studio C4",
+        phone: "0102334455",
+        rent: 45000,
+        paid: 0,
+        method: "Espèces",
+        date: "2026-12-01"
+      }
+    ];
+
+    let tenants = [];
+    let vendorSettings = { ...DEFAULT_SETTINGS };
+    let codesCatalog = [];
+    let subscriptionState = {
+      plan: "free", // "free" | "month" | "year"
+      expiresAt: null,
+      activatedCode: null
+    };
+    let selectedReceiptPhone = "";
+
+    // =========================================================================
+    // UTILITAIRES : FORMATAGE & NOTIFICATIONS
+    // =========================================================================
+    function formatMoney(amount) {
+      const num = Math.max(0, Math.round(Number(amount) || 0));
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const text = document.getElementById("toastMessage");
+      text.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._loyerToastTimer);
+      window._loyerToastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2600);
+    }
+
+    function copyTextToClipboard(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label} copié dans le presse-papiers`);
+      } catch (e) {
+        showToast("Copie impossible automatiquement");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // GESTION DES TARIFS & ABONNEMENTS (1 MOIS / 1 AN UNIQUEMENT)
+    // =========================================================================
+    function loadVendorSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY));
+        if (saved && typeof saved === "object") {
+          vendorSettings = {
+            priceMonth: Number(saved.priceMonth) || DEFAULT_SETTINGS.priceMonth,
+            priceYear: Number(saved.priceYear) || DEFAULT_SETTINGS.priceYear,
+            vendorPhone: saved.vendorPhone || DEFAULT_SETTINGS.vendorPhone
+          };
+        }
+      } catch (e) {
+        vendorSettings = { ...DEFAULT_SETTINGS };
+      }
+      renderPricingUI();
+    }
+
+    function renderPricingUI() {
+      document.getElementById("displayPriceMonth").textContent = Math.round(vendorSettings.priceMonth)
+        .toString()
+        .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      document.getElementById("displayPriceYear").textContent = Math.round(vendorSettings.priceYear)
+        .toString()
+        .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+      document.getElementById("settingPriceMonth").value = vendorSettings.priceMonth;
+      document.getElementById("settingPriceYear").value = vendorSettings.priceYear;
+      document.getElementById("settingVendorPhone").value = vendorSettings.vendorPhone;
+    }
+
+    function toggleVendorSettings() {
+      const panel = document.getElementById("vendorSettingsPanel");
+      panel.classList.toggle("hidden");
+    }
+
+    // =========================================================================
+    // GESTION DES CODES INDIVIDUELS À USAGE UNIQUE (LOYER-M1-XX / LOYER-A1-XX)
+    // =========================================================================
+    function loadCodesCatalog() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_CODES_KEY));
+        if (Array.isArray(saved) && saved.length > 0) {
+          codesCatalog = saved;
+        } else {
+          codesCatalog = buildInitialCodesCatalog();
+          saveCodesCatalog();
+        }
+      } catch (e) {
+        codesCatalog = buildInitialCodesCatalog();
+        saveCodesCatalog();
+      }
+      renderCodesManager();
+    }
+
+    function saveCodesCatalog() {
+      localStorage.setItem(STORAGE_CODES_KEY, JSON.stringify(codesCatalog));
+    }
+
+    function toggleCodeManagerPanel() {
+      const panel = document.getElementById("codeManagerPanel");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        renderCodesManager();
+      }
+    }
+
+    function generateNextCode(planType) {
+      const isYear = planType === "year";
+      const prefix = isYear ? "LOYER-A1-" : "LOYER-M1-";
+      const days = isYear ? 365 : 30;
+
+      // Trouver le numéro maximal existant pour ce préfixe
+      let maxNum = 0;
+      codesCatalog.forEach((item) => {
+        if (typeof item.code === "string" && item.code.toUpperCase().startsWith(prefix)) {
+          const numPart = parseInt(item.code.slice(prefix.length), 10);
+          if (!Number.isNaN(numPart) && numPart > maxNum) {
+            maxNum = numPart;
+          }
+        }
+      });
+
+      const nextNum = maxNum + 1;
+      const formattedNum = nextNum < 100 ? String(nextNum).padStart(2, "0") : String(nextNum);
+      const newCodeStr = `${prefix}${formattedNum}`;
+
+      codesCatalog.push({
+        code: newCodeStr,
+        plan: isYear ? "year" : "month",
+        days,
+        used: false,
+        usedAt: null
+      });
+
+      saveCodesCatalog();
+      renderCodesManager();
+      copyTextToClipboard(newCodeStr, `Nouveau code ${newCodeStr}`);
+    }
+
+    function renderCodesManager() {
+      const monthContainer = document.getElementById("monthCodesList");
+      const yearContainer = document.getElementById("yearCodesList");
+      if (!monthContainer || !yearContainer) return;
+
+      const monthCodes = codesCatalog.filter((c) => c.plan === "month");
+      const yearCodes = codesCatalog.filter((c) => c.plan === "year");
+
+      const monthAvail = monthCodes.filter((c) => !c.used).length;
+      const yearAvail = yearCodes.filter((c) => !c.used).length;
+
+      document.getElementById("monthCodesStats").textContent = `${monthAvail} / ${monthCodes.length} disponibles`;
+      document.getElementById("yearCodesStats").textContent = `${yearAvail} / ${yearCodes.length} disponibles`;
+
+      const renderRow = (item) => {
+        const statusBadge = item.used
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">Déjà utilisé</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Disponible</span>`;
+
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-900/90 border border-slate-700/80 px-2.5 py-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <code class="font-mono font-bold text-white truncate">${item.code}</code>
+              ${statusBadge}
+            </div>
+            <button
+              type="button"
+              onclick="copyTextToClipboard('${item.code}', 'Code ${item.code}')"
+              class="px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-100 shrink-0"
+            >
+              Copier
+            </button>
+          </div>
+        `;
+      };
+
+      monthContainer.innerHTML = monthCodes.map(renderRow).join("");
+      yearContainer.innerHTML = yearCodes.map(renderRow).join("");
+    }
+
+    function saveVendorSettings() {
+      const pMonth = Number(document.getElementById("settingPriceMonth").value);
+      const pYear = Number(document.getElementById("settingPriceYear").value);
+      const phone = (document.getElementById("settingVendorPhone").value || "").trim();
+
+      if (pMonth > 0) vendorSettings.priceMonth = pMonth;
+      if (pYear > 0) vendorSettings.priceYear = pYear;
+      if (phone) vendorSettings.vendorPhone = phone;
+
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(vendorSettings));
+      renderPricingUI();
+      toggleVendorSettings();
+      showToast("Tarifs 1 Mois et 1 An mis à jour");
+    }
+
+    function loadSubscriptionState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_SUB_KEY));
+        if (saved && (saved.plan === "month" || saved.plan === "year") && saved.expiresAt) {
+          if (new Date(saved.expiresAt).getTime() > Date.now()) {
+            subscriptionState = saved;
+          } else {
+            subscriptionState = { plan: "free", expiresAt: null };
+            localStorage.setItem(STORAGE_SUB_KEY, JSON.stringify(subscriptionState));
+          }
+        }
+      } catch (e) {
+        subscriptionState = { plan: "free", expiresAt: null };
+      }
+      renderSubscriptionStatus();
+    }
+
+    function isProActive() {
+      return (
+        (subscriptionState.plan === "month" || subscriptionState.plan === "year") &&
+        subscriptionState.expiresAt &&
+        new Date(subscriptionState.expiresAt).getTime() > Date.now()
+      );
+    }
+
+    function renderSubscriptionStatus() {
+      const badge = document.getElementById("headerSubBadge");
+      const timerBox = document.getElementById("activePlanTimerBox");
+
+      if (isProActive()) {
+        const msLeft = new Date(subscriptionState.expiresAt).getTime() - Date.now();
+        const daysLeft = Math.max(1, Math.ceil(msLeft / (1000 * 60 * 60 * 24)));
+        const label = subscriptionState.plan === "year" ? "Abonnement 1 An Actif" : "Abonnement 1 Mois Actif";
+
+        badge.textContent = `${label} (${daysLeft} j restants)`;
+        badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+        timerBox.classList.remove("hidden");
+        timerBox.textContent = `Accès illimité actif • ${daysLeft} jour${daysLeft > 1 ? "s" : ""} restant${daysLeft > 1 ? "s" : ""}`;
+      } else {
+        badge.textContent = "Mode Découverte (3 locataires max)";
+        badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300";
+        timerBox.classList.add("hidden");
+      }
+    }
+
+    function activateWithCode() {
+      const input = document.getElementById("activationCodeInput");
+      const normalizedCode = (input.value || "").trim().toUpperCase();
+
+      if (!normalizedCode) {
+        showToast("Veuillez saisir un code d'activation (ex. : LOYER-M1-01).");
+        return;
+      }
+
+      const foundEntry = codesCatalog.find((entry) => entry.code.toUpperCase() === normalizedCode);
+
+      if (!foundEntry) {
+        showToast("Code inconnu. Vérifiez le code (ex. : LOYER-M1-01 ou LOYER-A1-01).");
+        return;
+      }
+
+      if (foundEntry.used) {
+        showToast(`Ce code (${foundEntry.code}) a déjà été utilisé et ne peut pas être réutilisé.`);
+        return;
+      }
+
+      // Marquer le code comme utilisé à usage unique
+      foundEntry.used = true;
+      foundEntry.usedAt = new Date().toISOString();
+      saveCodesCatalog();
+
+      const durationDays = foundEntry.plan === "year" ? 365 : 30;
+      const expires = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+
+      subscriptionState = {
+        plan: foundEntry.plan,
+        expiresAt: expires,
+        activatedCode: foundEntry.code
+      };
+      localStorage.setItem(STORAGE_SUB_KEY, JSON.stringify(subscriptionState));
+
+      input.value = "";
+      renderSubscriptionStatus();
+      renderCodesManager();
+
+      const labelPlan = foundEntry.plan === "year" ? "1 An (365 jours)" : "1 Mois (30 jours)";
+      showToast(`Code ${foundEntry.code} validé : abonnement ${labelPlan} activé !`);
+    }
+
+    function toggleSubscriptionModal(show) {
+      const modal = document.getElementById("subscriptionModal");
+      if (show) {
+        openPlanOrder("month");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function openPlanOrder(planType) {
+      const isYear = planType === "year";
+      const title = isYear ? "Abonnement 1 An (365 jours)" : "Abonnement 1 Mois (30 jours)";
+      const duration = isYear ? "365 jours (12 mois)" : "30 jours (1 mois)";
+      const price = isYear ? formatMoney(vendorSettings.priceYear) : formatMoney(vendorSettings.priceMonth);
+
+      document.getElementById("modalPlanTitle").textContent = title;
+      document.getElementById("modalPlanDuration").textContent = duration;
+      document.getElementById("modalPlanPrice").textContent = price;
+      document.getElementById("modalVendorPhone").textContent = vendorSettings.vendorPhone;
+
+      const cleanPhone = vendorSettings.vendorPhone.replace(/[^0-9]/g, "");
+      const waMsg = encodeURIComponent(
+        `Bonjour, je souhaite activer l'outil Suivi de Loyers & Quittances pour la formule : ${title} (${price}).`
+      );
+      document.getElementById("modalWhatsappOrderBtn").href = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${waMsg}`
+        : `https://wa.me/?text=${waMsg}`;
+
+      document.getElementById("subscriptionModal").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // GESTION DES LOCATAIRES & CALCULS FINANCIERS
+    // =========================================================================
+    function loadTenants() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_TENANTS_KEY));
+        if (Array.isArray(saved) && saved.length > 0) {
+          tenants = saved;
+        } else {
+          tenants = [...SAMPLE_TENANTS];
+          saveTenants();
+        }
+      } catch (e) {
+        tenants = [...SAMPLE_TENANTS];
+      }
+    }
+
+    function saveTenants() {
+      localStorage.setItem(STORAGE_TENANTS_KEY, JSON.stringify(tenants));
+    }
+
+    function handleSaveTenant(event) {
+      event.preventDefault();
+
+      const editingId = document.getElementById("editingTenantId").value;
+      const name = document.getElementById("tenantName").value.trim();
+      const unit = document.getElementById("tenantUnit").value.trim();
+      const phone = document.getElementById("tenantPhone").value.trim();
+      const rent = Math.max(0, Number(document.getElementById("tenantRent").value) || 0);
+      const paid = Math.max(0, Number(document.getElementById("tenantPaid").value) || 0);
+      const method = document.getElementById("tenantMethod").value;
+      const date = document.getElementById("tenantDate").value || new Date().toISOString().slice(0, 10);
+
+      if (!name || !unit) return;
+
+      // Vérification limite mode découverte (3 locataires max si pas d'abonnement actif)
+      if (!editingId && !isProActive() && tenants.length >= 3) {
+        openPlanOrder("month");
+        showToast("Limite de 3 locataires atteinte : activez l'abonnement 1 Mois ou 1 An.");
+        return;
+      }
+
+      if (editingId) {
+        const idx = tenants.findIndex((t) => String(t.id) === String(editingId));
+        if (idx >= 0) {
+          tenants[idx] = { ...tenants[idx], name, unit, phone, rent, paid, method, date };
+          showToast("Fiche locataire mise à jour");
+        }
+      } else {
+        const newTenant = {
+          id: Date.now(),
+          name,
+          unit,
+          phone,
+          rent,
+          paid,
+          method,
+          date
+        };
+        tenants.unshift(newTenant);
+        showToast("Nouveau locataire enregistré");
+      }
+
+      saveTenants();
+      resetTenantForm();
+      renderTenantsList();
+    }
+
+    function editTenant(id) {
+      const t = tenants.find((item) => item.id === id);
+      if (!t) return;
+
+      document.getElementById("editingTenantId").value = t.id;
+      document.getElementById("tenantName").value = t.name;
+      document.getElementById("tenantUnit").value = t.unit;
+      document.getElementById("tenantPhone").value = t.phone || "";
+      document.getElementById("tenantRent").value = t.rent;
+      document.getElementById("tenantPaid").value = t.paid;
+      document.getElementById("tenantMethod").value = t.method || "Espèces";
+      document.getElementById("tenantDate").value = t.date || "";
+
+      document.getElementById("formSectionTitle").textContent = `Modifier le paiement : ${t.name} (${t.unit})`;
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteTenant(id) {
+      tenants = tenants.filter((item) => item.id !== id);
+      saveTenants();
+      renderTenantsList();
+      showToast("Locataire supprimé");
+    }
+
+    function resetTenantForm() {
+      document.getElementById("editingTenantId").value = "";
+      document.getElementById("tenantForm").reset();
+      document.getElementById("tenantDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("formSectionTitle").textContent = "Ajouter un locataire ou enregistrer un paiement";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    function getTenantStatus(t) {
+      const balance = Math.max(0, t.rent - t.paid);
+      if (t.paid >= t.rent && t.rent > 0) {
+        return { code: "paid", label: "Payé", balance: 0, badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+      }
+      if (t.paid > 0 && t.paid < t.rent) {
+        return { code: "partial", label: "Partiel", balance, badgeClass: "bg-amber-100 text-amber-900 border-amber-200" };
+      }
+      return { code: "unpaid", label: "Impayé", balance: t.rent, badgeClass: "bg-rose-100 text-rose-800 border-rose-200" };
+    }
+
+    function generateReceiptForTenant(id) {
+      const t = tenants.find((item) => item.id === id);
+      if (!t) return;
+
+      const period = document.getElementById("currentPeriodSelect").value;
+      const status = getTenantStatus(t);
+      const formattedDate = t.date ? new Date(t.date).toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR");
+
+      let message = "";
+      if (status.code === "paid") {
+        message = [
+          `QUITTANCE DE LOYER — ${period.toUpperCase()}`,
+          `----------------------------------------`,
+          `Locataire : ${t.name}`,
+          `Local / Bien : ${t.unit}`,
+          `Loyer mensuel : ${formatMoney(t.rent)}`,
+          `Montant réglé : ${formatMoney(t.paid)} (${t.method})`,
+          `Date de paiement : ${formattedDate}`,
+          `Solde restant dû : 0 FCFA`,
+          `Statut : LOYER SOLDÉ`,
+          `----------------------------------------`,
+          `Merci pour votre règlement.`
+        ].join("\n");
+      } else if (status.code === "partial") {
+        message = [
+          `REÇU DE PAIEMENT PARTIEL — ${period.toUpperCase()}`,
+          `----------------------------------------`,
+          `Locataire : ${t.name}`,
+          `Local / Bien : ${t.unit}`,
+          `Loyer mensuel : ${formatMoney(t.rent)}`,
+          `Acompte versé : ${formatMoney(t.paid)} (${t.method})`,
+          `Date du versement : ${formattedDate}`,
+          `Reste à payer : ${formatMoney(status.balance)}`,
+          `----------------------------------------`,
+          `Merci de bien vouloir solder le reliquat dès que possible.`
+        ].join("\n");
+      } else {
+        message = [
+          `RAPPEL D'ÉCHÉANCE DE LOYER — ${period.toUpperCase()}`,
+          `----------------------------------------`,
+          `Bonjour ${t.name},`,
+          `Sauf erreur de notre part, le loyer pour le local "${t.unit}" (${formatMoney(t.rent)}) n'a pas encore été réglé.`,
+          `Montant dû : ${formatMoney(status.balance)}`,
+          `----------------------------------------`,
+          `Merci de procéder au règlement ou de nous contacter.`
+        ].join("\n");
+      }
+
+      document.getElementById("receiptOutputTextarea").value = message;
+      selectedReceiptPhone = (t.phone || "").replace(/[^0-9]/g, "");
+
+      const encoded = encodeURIComponent(message);
+      document.getElementById("whatsappDirectLink").href = selectedReceiptPhone
+        ? `https://wa.me/${selectedReceiptPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+
+      copyTextToClipboard(message, "Reçu WhatsApp");
+    }
+
+    function copyCurrentReceipt() {
+      const text = document.getElementById("receiptOutputTextarea").value;
+      if (!text.trim()) return;
+      copyTextToClipboard(text, "Reçu WhatsApp");
+    }
+
+    function renderTenantsList() {
+      const container = document.getElementById("tenantsListContainer");
+      const query = (document.getElementById("searchTenantInput").value || "").toLowerCase().trim();
+      const filter = document.getElementById("statusFilterSelect").value;
+
+      // Mise à jour des KPI globaux
+      let totalExpected = 0;
+      let totalCollected = 0;
+      tenants.forEach((t) => {
+        totalExpected += t.rent;
+        totalCollected += t.paid;
+      });
+      const totalBalance = Math.max(0, totalExpected - totalCollected);
+
+      document.getElementById("kpiTotalExpected").textContent = formatMoney(totalExpected);
+      document.getElementById("kpiTotalCollected").textContent = formatMoney(totalCollected);
+      document.getElementById("kpiTotalBalance").textContent = formatMoney(totalBalance);
+
+      // Filtrage
+      const filtered = tenants.filter((t) => {
+        const status = getTenantStatus(t);
+        const matchesQuery =
+          !query ||
+          t.name.toLowerCase().includes(query) ||
+          t.unit.toLowerCase().includes(query) ||
+          (t.phone && t.phone.includes(query));
+        const matchesStatus = filter === "all" || status.code === filter;
+        return matchesQuery && matchesStatus;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
+            Aucun locataire ne correspond à votre recherche ou filtre actuel.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((t) => {
+          const st = getTenantStatus(t);
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="text-sm sm:text-base font-extrabold text-slate-900">${t.name}</strong>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">${t.unit}</span>
+                  <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${st.badgeClass}">${st.label}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                  <span>Loyer : <strong class="text-slate-900">${formatMoney(t.rent)}</strong></span>
+                  <span>Payé : <strong class="text-emerald-700">${formatMoney(t.paid)}</strong> (${t.method})</span>
+                  <span>Reste : <strong class="${st.balance > 0 ? "text-rose-700" : "text-slate-700"}">${formatMoney(st.balance)}</strong></span>
+                  ${t.phone ? `<span>Tél : ${t.phone}</span>` : ""}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="generateReceiptForTenant(${t.id})"
+                  class="btn-tap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm"
+                >
+                  Quittance WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onclick="editTenant(${t.id})"
+                  class="btn-tap px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold"
+                >
+                  Modifier
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteTenant(${t.id})"
+                  class="btn-tap px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("tenantDate").value = new Date().toISOString().slice(0, 10);
+      loadVendorSettings();
+      loadCodesCatalog();
+      loadSubscriptionState();
+      loadTenants();
+      renderTenantsList();
+      if (tenants.length > 0) {
+        generateReceiptForTenant(tenants[0].id);
+      }
+    });
+  </script>
+</body>
+</html>
