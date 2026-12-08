@@ -1,22 +1,316 @@
-">Action effectuée</span>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suivi de Loyers & Quittances</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .btn-tap:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <div class="max-w-xl mx-auto px-4 py-6 space-y-6">
+    <!-- En-tête -->
+    <header class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg">
+        ⌂
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">Suivi de Loyers &amp; Quittances</h1>
+        <p class="text-xs text-slate-500">Encaissements, impayés et reçus WhatsApp en 1 clic pour propriétaires</p>
+      </div>
+    </header>
+
+    <!-- Statut & Abonnement -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="statusBadge
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+      <h2 class="text-sm font-bold text-slate-900">Ajouter un locataire / paiement</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="tenantName" type="text" placeholder="Nom complet du locataire" class="px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        <input id="tenantUnit" type="text" placeholder="Porte / Chambre / Studio" class="px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        <input id="tenantPhone" type="tel" placeholder="Téléphone WhatsApp (ex: 2250700000000)" class="px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        <input id="tenantDate" type="date" class="px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        <input id="tenantRent" type="number" placeholder="Loyer mensuel (FCFA)" class="px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        <input id="tenantPaid" type="number" placeholder="Montant payé (FCFA)" class="px-3 py-2 text-sm rounded-xl border border-slate-300" />
+      </div>
+      <button onclick="addTenant()" class="btn-tap w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">
+        Enregistrer le locataire
+      </button>
+    </section>
+
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+      <h2 class="text-sm font-bold text-slate-900">Locataires &amp; Soldes</h2>
+      <div id="tenantsList" class="space-y-3 text-sm text-slate-600">
+        Aucun locataire enregistré pour le moment.
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">Reçu / Message WhatsApp</h2>
+        <button onclick="copyReceipt()" class="btn-tap px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+          Copier le message
+        </button>
+      </div>
+      <textarea id="receiptOutput" rows="7" class="w-full p-3 text-xs rounded-xl border border-slate-300 bg-slate-50"></textarea>
+    </section>
+
+    <details class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <summary class="text-xs font-bold text-slate-700 cursor-pointer">Paramètres vendeur &amp; tarifs</summary>
+      <div class="mt-3 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Tarif 1 Mois (FCFA)</label>
+            <input id="cfgMonthlyPrice" type="number" value="5000" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Tarif 1 An (FCFA)</label>
+            <input id="cfgAnnualPrice" type="number" value="35000" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Nom / Gestionnaire</label>
+            <input id="cfgLandlordName" type="text" placeholder="Ex: Gestion Immobilière" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">WhatsApp contact (sans +)</label>
+            <input id="cfgWhatsapp" type="text" placeholder="2250700000000" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <button onclick="saveVendorSettings()" class="btn-tap px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">
+          Sauvegarder les paramètres
+        </button>
+      </div>
+    </details>
   </div>
 
-  <!-- EN-TÊTE PRINCIPAL -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3.5">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <!-- Icône clé / maison SVG -->
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug">
-            Suivi de Loyers &amp; Quittances
-          </h1>
-          <p class="text-xs text-slate-600">
-            Encaissements, impayés et reçus WhatsApp en 1 clic pour propriétaires
-          </p>
-        </div>
-      </div>
+  <script>
+    const STORAGE_KEY_TENANTS = "loyer_saas_tenants_v1";
+    const STORAGE_KEY_SUB = "loyer_saas_sub_v1";
+    const STORAGE_KEY_CFG = "loyer_saas_cfg_v1";
+
+    let tenants = [];
+    let vendorCfg = {
+      monthlyPrice: 5000,
+      annualPrice: 35000,
+      landlordName: "Gestionnaire Immobilier",
+      whatsapp: ""
+    };
+    let subState = {
+      active: false,
+      plan: null,
+      code: null,
+      expiresAt: null
+    };
+
+    function formatFcfa(val) {
+      const num = Number(val) || 0;
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function loadVendorSettings() {
+      const saved = localStorage.getItem(STORAGE_KEY_CFG);
+      if (saved) {
+        try {
+          vendorCfg = { ...vendorCfg, ...JSON.parse(saved) };
+        } catch (_) {}
+      }
+      document.getElementById("cfgMonthlyPrice").value = vendorCfg.monthlyPrice;
+      document.getElementById("cfgAnnualPrice").value = vendorCfg.annualPrice;
+      document.getElementById("cfgLandlordName").value = vendorCfg.landlordName;
+      document.getElementById("cfgWhatsapp").value = vendorCfg.whatsapp;
+      applyPriceDisplays();
+    }
+
+    function applyPriceDisplays() {
+      document.getElementById("priceMonthlyDisplay").textContent = formatFcfa(vendorCfg.monthlyPrice);
+      document.getElementById("priceAnnualDisplay").textContent = formatFcfa(vendorCfg.annualPrice);
+    }
+
+    function saveVendorSettings() {
+      vendorCfg.monthlyPrice = Number(document.getElementById("cfgMonthlyPrice").value) || 5000;
+      vendorCfg.annualPrice = Number(document.getElementById("cfgAnnualPrice").value) || 35000;
+      vendorCfg.landlordName = document.getElementById("cfgLandlordName").value.trim() || "Gestionnaire Immobilier";
+      vendorCfg.whatsapp = document.getElementById("cfgWhatsapp").value.trim();
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(vendorCfg));
+      applyPriceDisplays();
+      alert("Paramètres enregistrés.");
+    }
+
+    function loadCodesCatalog() {}
+
+    function loadSubscriptionState() {
+      const saved = localStorage.getItem(STORAGE_KEY_SUB);
+      if (saved) {
+        try {
+          subState = { ...subState, ...JSON.parse(saved) };
+        } catch (_) {}
+      }
+      if (subState.active && subState.expiresAt && Date.now() > subState.expiresAt) {
+        subState.active = false;
+      }
+      renderSubscriptionUI();
+    }
+
+    function renderSubscriptionUI() {
+      const badge = document.getElementById("statusBadge");
+      const expiry = document.getElementById("expiryInfo");
+      if (subState.active) {
+        badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+        badge.textContent = subState.plan === "annual" ? "Abonnement Actif • 1 An (365j)" : "Abonnement Actif • 1 Mois (30j)";
+        const d = new Date(subState.expiresAt);
+        expiry.textContent = "Expire le " + d.toLocaleDateString("fr-FR");
+      } else {
+        badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
+        badge.textContent = "Mode Découverte (3 locataires max)";
+        expiry.textContent = "";
+      }
+    }
+
+    function selectPlan(plan) {
+      const isAnnual = plan === "annual";
+      const label = isAnnual ? "1 An (365 jours)" : "1 Mois (30 jours)";
+      const amount = isAnnual ? formatFcfa(vendorCfg.annualPrice) : formatFcfa(vendorCfg.monthlyPrice);
+      const prefix = isAnnual ? "LOYER-A1-" : "LOYER-M1-";
+      const msg = `Bonjour ${vendorCfg.landlordName}, je souhaite souscrire à l'abonnement ${label} (${amount} FCFA) pour Suivi de Loyers & Quittances afin de recevoir mon code ${prefix}XX.`;
+      document.getElementById("receiptOutput").value = msg;
+      if (vendorCfg.whatsapp) {
+        window.open(`https://wa.me/${vendorCfg.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+    }
+
+    function activateCode() {
+      const raw = (document.getElementById("activationCodeInput").value || "").trim().toUpperCase();
+      const fb = document.getElementById("activationFeedback");
+      const isMonthly = /^LOYER-M1-[A-Z0-9]{2,6}$/.test(raw);
+      const isAnnual = /^LOYER-A1-[A-Z0-9]{2,6}$/.test(raw);
+
+      if (!isMonthly && !isAnnual) {
+        fb.className = "text-xs text-rose-600 font-medium";
+        fb.textContent = "Code invalide. Utilisez un code au format LOYER-M1-XX ou LOYER-A1-XX.";
+        return;
+      }
+
+      const days = isAnnual ? 365 : 30;
+      subState = {
+        active: true,
+        plan: isAnnual ? "annual" : "monthly",
+        code: raw,
+        expiresAt: Date.now() + days * 24 * 60 * 60 * 1000
+      };
+      localStorage.setItem(STORAGE_KEY_SUB, JSON.stringify(subState));
+      renderSubscriptionUI();
+      fb.className = "text-xs text-emerald-700 font-semibold";
+      fb.textContent = `Code ${raw} activé pour ${days} jours.`;
+    }
+
+    function loadTenants() {
+      const saved = localStorage.getItem(STORAGE_KEY_TENANTS);
+      if (saved) {
+        try {
+          tenants = JSON.parse(saved) || [];
+        } catch (_) {
+          tenants = [];
+        }
+      }
+    }
+
+    function saveTenants() {
+      localStorage.setItem(STORAGE_KEY_TENANTS, JSON.stringify(tenants));
+    }
+
+    function addTenant() {
+      if (!subState.active && tenants.length >= 3) {
+        alert("Limite de 3 locataires atteinte en Mode Découverte. Activez un code pour ajouter plus de locataires.");
+        return;
+      }
+      const name = document.getElementById("tenantName").value.trim();
+      const unit = document.getElementById("tenantUnit").value.trim() || "Unité";
+      const phone = document.getElementById("tenantPhone").value.trim();
+      const date = document.getElementById("tenantDate").value || new Date().toISOString().slice(0, 10);
+      const rent = Number(document.getElementById("tenantRent").value) || 0;
+      const paid = Number(document.getElementById("tenantPaid").value) || 0;
+
+      if (!name || rent <= 0) {
+        alert("Veuillez renseigner le nom du locataire et le loyer mensuel.");
+        return;
+      }
+
+      const item = { id: Date.now(), name, unit, phone, date, rent, paid };
+      tenants.unshift(item);
+      saveTenants();
+      renderTenantsList();
+      generateReceiptForTenant(item);
+
+      document.getElementById("tenantName").value = "";
+      document.getElementById("tenantUnit").value = "";
+      document.getElementById("tenantPhone").value = "";
+      document.getElementById("tenantPaid").value = "";
+    }
+
+    function deleteTenant(id) {
+      tenants = tenants.filter(t => t.id !== id);
+      saveTenants();
+      renderTenantsList();
+    }
+
+    function generateReceiptForTenant(t) {
+      if (!t) return;
+      const balance = Math.max(0, t.rent - t.paid);
+      const txt = [
+        `REÇU DE LOYER — ${vendorCfg.landlordName}`,
+        `Date : ${t.date}`,
+        `Locataire : ${t.name} (${t.unit})`,
+        `Loyer mensuel : ${formatFcfa(t.rent)} FCFA`,
+        `Montant payé : ${formatFcfa(t.paid)} FCFA`,
+        `Reste à payer : ${formatFcfa(balance)} FCFA`
+      ].join("\n");
+      document.getElementById("receiptOutput").value = txt;
+    }
+
+    function renderTenantsList() {
+      const container = document.getElementById("tenantsList");
+      if (!tenants.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500">Aucun locataire enregistré pour le moment.</p>`;
+        return;
+      }
+      container.innerHTML = tenants.map(t => {
+        const balance = Math.max(0, t.rent - t.paid);
+        return `
+          <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-900 text-sm">${t.name} <span class="text-xs font-normal text-slate-500">• ${t.unit}</span></p>
+              <p class="text-xs text-slate-600">Payé : ${formatFcfa(t.paid)} / ${formatFcfa(t.rent)} FCFA • Solde : <strong class="${balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatFcfa(balance)} FCFA</strong></p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="generateReceiptForTenant(tenants.find(x => x.id === ${t.id}))" class="btn-tap px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">Reçu</button>
+              <button onclick="deleteTenant(${t.id})" class="btn-tap px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Supprimer</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyReceipt() {
+      const area = document.getElementById("receiptOutput");
+      area.select();
+      document.execCommand("copy");
+      alert("Message copié.");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("tenantDate").value = new Date().toISOString().slice(0, 10);
+      loadVendorSettings();
+      loadCodesCatalog();
+      loadSubscriptionState();
+      loadTenants();
+      renderTenantsList();
+      if (tenants.length > 0) {
+        generateReceiptForTenant(tenants[0]);
+      }
+    });
+  </script>
+</body>
+</html>
